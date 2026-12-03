@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时光相册 · 照片共享空间</title>
+<style>
+:root{--accent:#6366f1;--accent-dark:#4f46e5;--accent-soft:rgba(99,102,241,.12);--warm:#f59e0b;--warm-soft:rgba(245,158,11,.15);--danger:#ef4444;--success:#10b981;--bg-page:#f1f5f9;--bg-app:#fff;--bg-card:#fff;--bg-hover:#f8fafc;--bg-input:#fff;--bg-overlay:rgba(0,0,0,.55);--bg-modal:#fff;--text-primary:#0f172a;--text-secondary:#475569;--text-tertiary:#94a3b8;--text-on-accent:#fff;--border:#e2e8f0;--border-strong:#cbd5e1;--shadow-md:0 4px 6px -1px rgba(0,0,0,.08);--shadow-lg:0 10px 15px -3px rgba(0,0,0,.1);--shadow-xl:0 20px 25px -5px rgba(0,0,0,.12);--radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-xl:20px;--sidebar-w:260px;--header-h:60px;--transition:.25s cubic-bezier(.4,0,.2,1)}
+[data-theme="dark"]{--accent:#818cf8;--accent-dark:#6366f1;--accent-soft:rgba(129,140,248,.15);--warm:#fbbf24;--warm-soft:rgba(251,191,36,.15);--bg-page:#0f172a;--bg-app:#1e293b;--bg-card:#334155;--bg-hover:#3b4a63;--bg-input:#334155;--bg-overlay:rgba(0,0,0,.7);--bg-modal:#1e293b;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-tertiary:#94a3b8;--border:#475569;--border-strong:#64748b;--shadow-md:0 4px 6px -1px rgba(0,0,0,.3);--shadow-lg:0 10px 15px -3px rgba(0,0,0,.35);--shadow-xl:0 20px 25px -5px rgba(0,0,0,.4)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg-page);color:var(--text-primary);transition:background var(--transition),color var(--transition);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+.app{display:flex;height:100vh;width:100vw}
+.sidebar{width:var(--sidebar-w);background:var(--bg-app);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:width var(--transition);z-index:20}
+.sidebar.collapsed{width:0;border:none;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.header{height:var(--header-h);background:var(--bg-app);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;flex-shrink:0;z-index:10}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-md);color:var(--text-secondary);transition:all var(--transition);flex-shrink:0}
+.icon-btn:hover{background:var(--bg-hover);color:var(--text-primary)}
+.icon-btn svg{width:20px;height:20px}
+.logo{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:var(--text-primary);white-space:nowrap}
+.logo svg{width:28px;height:28px;color:var(--accent)}
+.search-box{flex:1;max-width:420px;position:relative}
+.search-box input{width:100%;height:38px;padding:0 12px 0 38px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:14px;outline:none;transition:all var(--transition)}
+.search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--text-tertiary)}
+.btn{height:38px;padding:0 16px;border-radius:var(--radius-md);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all var(--transition);white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn-primary{background:var(--accent);color:var(--text-on-accent)}.btn-primary:hover{background:var(--accent-dark)}
+.btn-ghost{color:var(--text-secondary)}.btn-ghost:hover{background:var(--bg-hover);color:var(--text-primary)}
+.btn-outline{border:1px solid var(--border);color:var(--text-primary)}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{filter:brightness(1.1)}
+.btn-sm{height:32px;padding:0 10px;font-size:13px}
+.sidebar-content{flex:1;overflow-y:auto;padding:16px 12px}
+.sidebar-section{margin-bottom:20px}
+.sidebar-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-tertiary);padding:0 8px 8px;display:flex;align-items:center;justify-content:space-between}
+.sidebar-title button{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);color:var(--text-tertiary)}
+.sidebar-title button:hover{background:var(--bg-hover);color:var(--accent)}
+.sidebar-title button svg{width:14px;height:14px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);font-size:14px;color:var(--text-secondary);cursor:pointer;transition:all var(--transition);margin-bottom:2px;user-select:none}
+.nav-item:hover{background:var(--bg-hover);color:var(--text-primary)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-item .count{margin-left:auto;font-size:12px;color:var(--text-tertiary);background:var(--bg-hover);padding:1px 8px;border-radius:10px;min-width:22px;text-align:center}
+.nav-item.active .count{background:var(--accent);color:#fff}
+.album-item{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:var(--radius-md);font-size:14px;color:var(--text-secondary);cursor:pointer;transition:all var(--transition);margin-bottom:2px;position:relative}
+.album-item:hover{background:var(--bg-hover);color:var(--text-primary)}
+.album-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.album-item .album-icon{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.album-item .album-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.album-item .album-count{font-size:12px;color:var(--text-tertiary)}
+.album-item .album-actions{display:none;gap:2px}
+.album-item:hover .album-actions{display:flex}
+.album-item .album-actions button{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);color:var(--text-tertiary)}
+.album-item .album-actions button:hover{background:var(--bg-card);color:var(--danger)}
+.album-item .album-actions button svg{width:14px;height:14px}
+.content{flex:1;overflow-y:auto;padding:20px 24px;position:relative}
+.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.toolbar-title{font-size:22px;font-weight:700;color:var(--text-primary)}
+.toolbar-info{font-size:13px;color:var(--text-tertiary)}
+.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.view-toggle{display:flex;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:2px}
+.view-toggle button{width:34px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);color:var(--text-tertiary);transition:all var(--transition)}
+.view-toggle button.active{background:var(--accent-soft);color:var(--accent)}
+.view-toggle button svg{width:18px;height:18px}
+.sort-select{height:34px;padding:0 28px 0 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);color:var(--text-primary);font-size:13px;outline:none;cursor:pointer}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.photo-grid.grid-view .photo-card{aspect-ratio:1}
+.photo-grid.grid-view .photo-card img{object-fit:cover;height:100%}
+.photo-card{position:relative;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-card);border:1px solid var(--border);cursor:pointer;transition:all var(--transition);break-inside:avoid}
+.photo-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--border-strong)}
+.photo-card img{width:100%;display:block;transition:transform .4s ease}
+.photo-card:hover img{transform:scale(1.05)}
+.photo-card .overlay{position:absolute;bottom:0;left:0;right:0;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;opacity:0;transition:opacity var(--transition)}
+.photo-card:hover .overlay{opacity:1}
+.photo-card .overlay-title{font-size:13px;font-weight:600;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo-card .overlay-meta{font-size:11px;opacity:.8;display:flex;align-items:center;gap:6px}
+.photo-card .fav-badge{position:absolute;top:10px;right:10px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);color:var(--warm);opacity:0;transition:opacity var(--transition)}
+.photo-card:hover .fav-badge{opacity:1}
+.photo-card .fav-badge svg{width:16px;height:16px}
+.photo-card .uploader-tag{position:absolute;top:10px;left:10px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);color:#fff}
+.masonry-grid{column-count:4;column-gap:16px}
+.masonry-grid .photo-card{break-inside:avoid;margin-bottom:16px;display:inline-block;width:100%}
+@media(max-width:1400px){.masonry-grid{column-count:3}}
+@media(max-width:1000px){.masonry-grid{column-count:2}}
+@media(max-width:640px){.masonry-grid{column-count:1}}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;color:var(--text-tertiary)}
+.empty-state svg{width:64px;height:64px;margin-bottom:16px;opacity:.4}
+.empty-state h3{font-size:18px;color:var(--text-secondary);margin-bottom:8px}
+.empty-state p{font-size:14px;max-width:360px;line-height:1.6}
+.upload-zone{border:2px dashed var(--border-strong);border-radius:var(--radius-xl);padding:48px 24px;text-align:center;cursor:pointer;transition:all var(--transition);margin-bottom:20px}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:var(--accent-soft)}
+.upload-zone svg{width:48px;height:48px;color:var(--accent);margin-bottom:12px}
+.upload-zone h3{font-size:16px;color:var(--text-primary);margin-bottom:6px}
+.upload-zone p{font-size:13px;color:var(--text-tertiary)}
+.modal-overlay{position:fixed;inset:0;background:var(--bg-overlay);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity var(--transition);backdrop-filter:blur(4px)}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal{background:var(--bg-modal);border-radius:var(--radius-xl);box-shadow:var(--shadow-xl);max-width:90vw;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;transform:scale(.95);transition:transform var(--transition)}
+.modal-overlay.show .modal{transform:scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+.modal-header h2{font-size:18px;font-weight:700}
+.modal-body{overflow-y:auto;padding:20px;flex:1}
+.modal-footer{padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+.modal-sm{width:420px}.modal-md{width:560px}.modal-lg{width:800px}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column}
+.lightbox.show{display:flex}
+.lightbox-img{max-width:85vw;max-height:75vh;object-fit:contain;border-radius:var(--radius-md);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lightbox-info{color:#fff;text-align:center;margin-top:16px;max-width:600px}
+.lightbox-info .lb-title{font-size:16px;font-weight:600;margin-bottom:4px}
+.lightbox-info .lb-meta{font-size:13px;opacity:.7}
+.lightbox-actions{display:flex;gap:8px;margin-top:16px;justify-content:center}
+.lightbox-actions button{padding:8px 16px;border-radius:var(--radius-md);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all var(--transition)}
+.lightbox-actions button svg{width:16px;height:16px}
+.lightbox-actions .lb-edit{background:rgba(255,255,255,.15);color:#fff}
+.lightbox-actions .lb-edit:hover{background:rgba(255,255,255,.25)}
+.lightbox-actions .lb-fav{background:rgba(255,255,255,.15);color:#fff}
+.lightbox-actions .lb-fav:hover{background:rgba(255,255,255,.25)}
+.lightbox-actions .lb-fav.active{background:var(--warm);color:#fff}
+.lightbox-actions .lb-delete{background:rgba(239,68,68,.3);color:#fca5a5}
+.lightbox-actions .lb-delete:hover{background:var(--danger);color:#fff}
+.lightbox-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;transition:background var(--transition)}
+.lightbox-nav:hover{background:rgba(255,255,255,.2)}
+.lightbox-nav.prev{left:20px}.lightbox-nav.next{right:20px}
+.lightbox-nav svg{width:24px;height:24px}
+.lightbox-close{position:absolute;top:16px;right:20px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.1);color:#fff}
+.lightbox-close:hover{background:rgba(255,255,255,.2)}
+.lightbox-close svg{width:22px;height:22px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:14px;outline:none;transition:all var(--transition)}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-row{display:flex;gap:12px}.form-row .form-group{flex:1}
+.tag-input{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-input);min-height:42px;align-items:center}
+.tag-input:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tag-input input{border:none;outline:none;background:transparent;flex:1;min-width:100px;padding:4px;font-size:14px;color:var(--text-primary)}
+.tag-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 10px;border-radius:20px;font-size:12px;background:var(--accent-soft);color:var(--accent)}
+.tag-pill button{color:var(--accent);display:flex}
+.tag-pill button svg{width:12px;height:12px}
+.upload-queue{position:fixed;bottom:20px;right:20px;width:360px;background:var(--bg-modal);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);z-index:90;max-height:400px;display:flex;flex-direction:column;transform:translateX(400px);transition:transform var(--transition)}
+.upload-queue.show{transform:translateX(0)}
+.upload-queue-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:14px}
+.upload-queue-header .progress-text{font-size:12px;color:var(--text-tertiary)}
+.upload-queue-body{overflow-y:auto;padding:8px}
+.upload-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--radius-md);margin-bottom:4px}
+.upload-item .info{flex:1;min-width:0}
+.upload-item .name{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upload-item .status{font-size:11px;color:var(--text-tertiary)}
+.upload-item .status.success{color:var(--success)}
+.upload-item .status.error{color:var(--danger)}
+.onboarding{position:fixed;inset:0;background:var(--bg-overlay);z-index:300;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.onboarding-card{background:var(--bg-modal);border-radius:var(--radius-xl);padding:40px;max-width:440px;text-align:center;box-shadow:var(--shadow-xl)}
+.onboarding-card .ob-icon{width:72px;height:72px;margin:0 auto 20px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.onboarding-card .ob-icon svg{width:36px;height:36px;color:var(--accent)}
+.onboarding-card h1{font-size:24px;margin-bottom:8px}
+.onboarding-card p{color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:24px}
+.onboarding-card .btn{width:100%;justify-content:center}
+.share-url-card{background:var(--bg-hover);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:16px}
+.share-url-card .url-label{font-size:12px;color:var(--text-tertiary);margin-bottom:8px}
+.share-url-card .url-value{font-size:15px;font-weight:700;color:var(--accent);word-break:break-all;padding:8px 12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.share-url-card .url-value span{flex:1}
+.share-url-card .url-hint{font-size:12px;color:var(--text-tertiary);margin-top:8px;line-height:1.5}
+.toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--bg-modal);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 20px;font-size:14px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;animation:toastIn .3s ease,toastOut .3s ease 2.7s forwards;pointer-events:all}
+.toast.success{border-left:3px solid var(--success)}
+.toast.error{border-left:3px solid var(--danger)}
+.toast.info{border-left:3px solid var(--accent)}
+.toast svg{width:18px;height:18px;flex-shrink:0}
+@keyframes toastIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-20px)}}
+@media(max-width:768px){.sidebar{position:fixed;left:0;top:0;height:100%;box-shadow:var(--shadow-xl)}.sidebar:not(.open){transform:translateX(-100%);width:var(--sidebar-w)}.sidebar.collapsed{width:var(--sidebar-w);transform:translateX(-100%)}.search-box{display:none}.content{padding:16px}.photo-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.modal-sm,.modal-md{width:95vw}.lightbox-nav{width:36px;height:36px}.lightbox-nav.prev{left:8px}.lightbox-nav.next{right:8px}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .3s ease}
+.slide-up{animation:slideUp .3s ease}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-content">
+      <div class="sidebar-section">
+        <div class="sidebar-title">浏览</div>
+        <div class="nav-item active" data-view="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>全部照片</span><span class="count" id="count-all">0</span></div>
+        <div class="nav-item" data-view="favorites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>收藏</span><span class="count" id="count-fav">0</span></div>
+        <div class="nav-item" data-view="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>我上传的</span><span class="count" id="count-mine">0</span></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">相册<button onclick="openAlbumModal()" title="新建相册"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div id="album-list"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">共享成员</div>
+        <div id="member-list"></div>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-btn" onclick="toggleSidebar()" title="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+        <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>时光相册</span></div>
+      </div>
+      <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" id="search-input" placeholder="搜索描述、标签、上传者..." /></div>
+      <div class="header-right">
+        <button class="icon-btn" onclick="openShareModal()" title="分享地址"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></button>
+        <button class="icon-btn" onclick="openStatsModal()" title="统计"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>
+        <button class="icon-btn" onclick="toggleTheme()" title="主题"><svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></button>
+        <button class="btn btn-primary" onclick="triggerUpload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>上传</button>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <button class="lightbox-nav prev" onclick="navLightbox(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <img class="lightbox-img" id="lightbox-img" src="" />
+  <button class="lightbox-nav next" onclick="navLightbox(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+  <div class="lightbox-info" id="lightbox-info"></div>
+  <div class="lightbox-actions" id="lightbox-actions"></div>
+</div>
+<div class="upload-queue" id="upload-queue"><div class="upload-queue-header"><span>上传队列</span><span class="progress-text" id="queue-progress">0 / 0</span></div><div class="upload-queue-body" id="queue-body"></div></div>
+<div class="toast-container" id="toast-container"></div>
+<input type="file" id="file-input" multiple accept="image/*" style="display:none" />
+<script>
+/* ============================================================
+ * 时光相册 - GitHub Pages 版
+ * 照片存储在 GitHub 仓库中，通过 GitHub API 读写
+ * 任何人都可以通过公网 URL 访问
+ * ============================================================ */
+
+const State = {
+  photos: [], albums: [],
+  settings: { nickname: '', theme: 'light', view: 'grid', sort: 'date-desc' },
+  currentView: 'all', currentAlbum: null, currentFilter: null,
+  searchQuery: '', lightboxIndex: -1, isUploading: false,
+};
+
+const GH = { owner:'', repo:'photoshare', branch:'main', token:'', apiBase:'', rawBase:'' };
+
+// ========== 配置 ==========
+function loadSettings(){ try{ const s=localStorage.getItem('ps-settings'); if(s) State.settings={...State.settings,...JSON.parse(s)}; }catch(e){} }
+function saveSettings(){ localStorage.setItem('ps-settings', JSON.stringify(State.settings)); }
+function loadGH(){ try{ const c=localStorage.getItem('ps-gh'); if(c){ const o=JSON.parse(c); Object.assign(GH,o); GH.apiBase=`https://api.github.com/repos/${GH.owner}/${GH.repo}`; GH.rawBase=`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}`; } }catch(e){} }
+function saveGH(){ localStorage.setItem('ps-gh', JSON.stringify({owner:GH.owner,repo:GH.repo,branch:GH.branch,token:GH.token})); }
+
+// ========== GitHub API ==========
+function b64enc(str){ return btoa(unescape(encodeURIComponent(str))); }
+function b64dec(b64){ return decodeURIComponent(escape(atob(b64))); }
+
+async function ghReq(method, path, body){
+  const url = `${GH.apiBase}/contents/${path}`;
+  const opts = { method, headers: { 'Authorization': `Bearer ${GH.token}`, 'Accept': 'application/vnd.github+json' } };
+  if(body !== undefined){ opts.headers['Content-Type']='application/json'; opts.body = typeof body === 'string' ? body : JSON.stringify(body); }
+  const res = await fetch(url, opts);
+  if(res.status === 404) return null;
+  if(!res.ok){ const e = await res.json().catch(()=>({})); throw new Error(e.message || `HTTP ${res.status}`); }
+  return res.json();
+}
+
+async function ghReadJSON(path){
+  try{ const d = await ghReq('GET', path); if(!d) return null; return JSON.parse(b64dec(d.content)); }
+  catch(e){ return null; }
+}
+
+async function ghWriteJSON(path, data, msg='update'){
+  let sha = null;
+  try{ const ex = await ghReq('GET', path); if(ex) sha = ex.sha; }catch(e){}
+  await ghReq('PUT', path, { message:msg, content:b64enc(JSON.stringify(data,null,2)), branch:GH.branch, ...(sha?{sha}:{}) });
+}
+
+async function ghUploadFile(path, b64, msg='upload'){
+  let sha = null;
+  try{ const ex = await ghReq('GET', path); if(ex) sha = ex.sha; }catch(e){}
+  await ghReq('PUT', path, { message:msg, content:b64, branch:GH.branch, ...(sha?{sha}:{}) });
+}
+
+async function ghDeleteFile(path, sha, msg='delete'){
+  await ghReq('DELETE', path, { message:msg, branch:GH.branch, sha });
+}
+
+async function ghCheckRepo(){
+  const res = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}`, {
+    headers: { 'Authorization': `Bearer ${GH.token}`, 'Accept': 'application/vnd.github+json' }
+  });
+  return res.ok;
+}
+
+async function ghCreateRepo(){
+  const res = await fetch('https://api.github.com/user/repos', {
+    method:'POST', headers:{ 'Authorization':`Bearer ${GH.token}`, 'Content-Type':'application/json', 'Accept':'application/vnd.github+json' },
+    body: JSON.stringify({ name:GH.repo, private:false, auto_init:true, description:'时光相册 - 照片共享空间' })
+  });
+  if(!res.ok){ const e = await res.json().catch(()=>({})); throw new Error(e.message || '创建仓库失败'); }
+  return res.json();
+}
+
+async function ghGetUser(){
+  const res = await fetch('https://api.github.com/user', { headers:{ 'Authorization':`Bearer ${GH.token}`, 'Accept':'application/vnd.github+json' } });
+  if(!res.ok) throw new Error('Token无效');
+  return res.json();
+}
+
+async function ghEnablePages(){
+  try{
+    await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/pages`, {
+      method:'PUT', headers:{ 'Authorization':`Bearer ${GH.token}`, 'Content-Type':'application/json', 'Accept':'application/vnd.github+json' },
+      body: JSON.stringify({ source:{ branch:GH.branch, path:'/' } })
+    });
+  }catch(e){}
+}
+
+// ========== 工具 ==========
+function formatSize(b){ if(!b) return '0 B'; if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+function formatDate(ts){ if(!ts) return ''; const d=new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function formatDateShort(ts){ if(!ts) return ''; const d=new Date(ts), now=new Date(), diff=now-d; if(diff<86400000&&d.getDate()===now.getDate()) return '今天'; if(diff<172800000) return '昨天'; return `${d.getMonth()+1}月${d.getDate()}日`; }
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function getAvatarColor(name){ const c=['#6366f1','#ec4899','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ef4444','#14b8a6','#f97316','#06b6d4']; let h=0; for(let i=0;i<(name||'').length;i++) h=name.charCodeAt(i)+((h<<5)-h); return c[Math.abs(h)%c.length]; }
+function getInitials(name){ return name ? name.charAt(0).toUpperCase() : '?'; }
+function genId(){ return Date.now().toString(36)+Math.random().toString(36).substr(2,5); }
+function photoImgUrl(filename){ return `${GH.rawBase}/photos/${filename}?t=${Date.now()}`; }
+
+// ========== 照片压缩 ==========
+function compressImage(file, maxDim=1600, quality=0.85){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=(e)=>{ const img=new Image(); img.onload=()=>{ let{width,height}=img; if(width>maxDim||height>maxDim){ if(width>height){height=Math.round(height*maxDim/width);width=maxDim;} else{width=Math.round(width*maxDim/height);height=maxDim;} } const c=document.createElement('canvas'); c.width=width;c.height=height; c.getContext('2d').drawImage(img,0,0,width,height); c.toBlob(b=>{ if(b) resolve({blob:b,width,height}); else reject(new Error('压缩失败')); },'image/jpeg',quality); }; img.onerror=()=>reject(new Error('图片加载失败')); img.src=e.target.result; };
+    reader.onerror=()=>reject(new Error('文件读取失败')); reader.readAsDataURL(file);
+  });
+}
+function blobToB64(blob){ return new Promise(r=>{ const rd=new FileReader(); rd.onload=()=>r(rd.result.split(',')[1]); rd.readAsDataURL(blob); }); }
+function extractDate(file){ const m=file.name.match(/(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})/); if(m){ const d=new Date(m[1],m[2]-1,m[3]); if(!isNaN(d)) return d.getTime(); } return file.lastModified||Date.now(); }
+
+// ========== 数据加载 ==========
+async function fetchPhotos(){ State.photos = (await ghReadJSON('data/photos.json')) || []; }
+async function fetchAlbums(){ State.albums = (await ghReadJSON('data/albums.json')) || []; }
+
+// ========== 过滤排序 ==========
+function getFilteredPhotos(){
+  let list=[...State.photos];
+  if(State.currentView==='favorites') list=list.filter(p=>p.favorite);
+  else if(State.currentView==='mine') list=list.filter(p=>p.uploader===State.settings.nickname);
+  else if(State.currentView==='album'&&State.currentAlbum) list=list.filter(p=>p.albumId===State.currentAlbum);
+  if(State.searchQuery){ const q=State.searchQuery.toLowerCase(); list=list.filter(p=>(p.description||'').toLowerCase().includes(q)||(p.name||'').toLowerCase().includes(q)||(p.uploader||'').toLowerCase().includes(q)||(p.tags||[]).some(t=>t.toLowerCase().includes(q))); }
+  if(State.currentFilter&&State.currentFilter.type==='uploader') list=list.filter(p=>p.uploader===State.currentFilter.value);
+  const[field,dir]=State.settings.sort.split('-');
+  list.sort((a,b)=>{ let va=a[field],vb=b[field]; if(field==='tags'){va=(va||[]).join(',');vb=(vb||[]).join(',');} if(va==null)va='';if(vb==null)vb=''; if(va<vb)return dir==='asc'?-1:1; if(va>vb)return dir==='asc'?1:-1; return 0; });
+  return list;
+}
+
+// ========== 渲染 ==========
+function renderContent(){
+  const content=document.getElementById('content'), photos=getFilteredPhotos(), view=State.settings.view;
+  let html=`<div class="toolbar slide-up">`;
+  let title='全部照片';
+  if(State.currentView==='favorites') title='收藏';
+  else if(State.currentView==='mine') title='我上传的';
+  else if(State.currentView==='album'){ const a=State.albums.find(a=>a.id===State.currentAlbum); title=a?a.name:'相册'; }
+  html+=`<div class="toolbar-title">${escapeHtml(title)}</div><div class="toolbar-info">${photos.length} 张照片</div><div class="toolbar-right">`;
+  if(State.currentView!=='favorites'&&State.currentView!=='mine'){ const members=[...new Set(State.photos.map(p=>p.uploader).filter(Boolean))]; if(members.length>1){ html+=`<select class="sort-select" onchange="setUploaderFilter(this.value)" style="max-width:140px"><option value="">全部成员</option>`; members.forEach(m=>{html+=`<option value="${escapeHtml(m)}" ${State.currentFilter&&State.currentFilter.value===m?'selected':''}>${escapeHtml(m)}</option>`;}); html+=`</select>`; } }
+  html+=`<select class="sort-select" onchange="State.settings.sort=this.value;saveSettings();renderContent()"><option value="date-desc" ${State.settings.sort==='date-desc'?'selected':''}>最新上传</option><option value="date-asc" ${State.settings.sort==='date-asc'?'selected':''}>最早上传</option><option value="name-asc" ${State.settings.sort==='name-asc'?'selected':''}>名称 A-Z</option><option value="size-desc" ${State.settings.sort==='size-desc'?'selected':''}>大小递减</option></select><div class="view-toggle"><button class="${view==='grid'?'active':''}" onclick="setView('grid')" title="网格"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button><button class="${view==='masonry'?'active':''}" onclick="setView('masonry')" title="瀑布流"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="12"/><rect x="14" y="3" width="7" height="8"/><rect x="14" y="15" width="7" height="6"/><rect x="3" y="18" width="7" height="3"/></svg></button></div></div></div>`;
+  if(State.photos.length===0){ html+=`<div class="upload-zone" onclick="triggerUpload()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><h3>上传第一张照片</h3><p>点击选择或拖拽图片到这里 · 支持 JPG / PNG / WebP / GIF</p></div>`; }
+  if(photos.length>0){ if(view==='grid') html+=`<div class="photo-grid grid-view fade-in">`; else html+=`<div class="masonry-grid fade-in">`; photos.forEach((p,i)=>{ const a=State.albums.find(a=>a.id===p.albumId); html+=`<div class="photo-card" onclick="openLightbox(${i})"><img src="${photoImgUrl(p.file||p.id+'.jpg')}" loading="lazy" alt="${escapeHtml(p.description||p.name)}" />${p.favorite?`<div class="fav-badge"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>`:''}${p.uploader?`<div class="uploader-tag" style="background:${getAvatarColor(p.uploader)}">${escapeHtml(getInitials(p.uploader))}</div>`:''}<div class="overlay"><div class="overlay-title">${escapeHtml(p.description||p.name)}</div><div class="overlay-meta"><span>${formatDateShort(p.date)}</span>${p.tags&&p.tags.length?`<span>· ${escapeHtml(p.tags.slice(0,3).join(', '))}</span>`:''}${a?`<span>· ${escapeHtml(a.name)}</span>`:''}</div></div></div>`; }); html+=`</div>`; }
+  else if(State.photos.length>0){ html+=`<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><h3>没有找到匹配的照片</h3><p>试试调整搜索关键词或筛选条件</p></div>`; }
+  content.innerHTML=html; updateCounts();
+}
+
+function renderSidebar(){
+  const albumList=document.getElementById('album-list'); let html='';
+  State.albums.forEach(a=>{ const count=State.photos.filter(p=>p.albumId===a.id).length; html+=`<div class="album-item ${State.currentView==='album'&&State.currentAlbum===a.id?'active':''}" onclick="selectAlbum('${a.id}')"><svg class="album-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="album-name">${escapeHtml(a.name)}</span><span class="album-count">${count}</span><div class="album-actions"><button onclick="event.stopPropagation();renameAlbum('${a.id}')" title="重命名"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button onclick="event.stopPropagation();removeAlbum('${a.id}')" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div></div>`; });
+  if(!State.albums.length) html=`<div style="padding:8px 10px;font-size:13px;color:var(--text-tertiary)">暂无相册，点击上方 + 创建</div>`;
+  albumList.innerHTML=html;
+  const memberList=document.getElementById('member-list'); const members=[...new Set(State.photos.map(p=>p.uploader).filter(Boolean))];
+  if(members.length>0){ let mh=''; members.forEach(m=>{ const count=State.photos.filter(p=>p.uploader===m).length; mh+=`<div class="album-item" onclick="setUploaderFilter('${escapeHtml(m)}')"><div style="width:18px;height:18px;border-radius:50%;background:${getAvatarColor(m)};display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0">${escapeHtml(getInitials(m))}</div><span class="album-name">${escapeHtml(m)}${m===State.settings.nickname?' (我)':''}</span><span class="album-count">${count}</span></div>`; }); memberList.innerHTML=mh; }
+  else memberList.innerHTML=`<div style="padding:8px 10px;font-size:13px;color:var(--text-tertiary)">暂无共享成员</div>`;
+}
+
+function updateCounts(){ document.getElementById('count-all').textContent=State.photos.length; document.getElementById('count-fav').textContent=State.photos.filter(p=>p.favorite).length; document.getElementById('count-mine').textContent=State.photos.filter(p=>p.uploader===State.settings.nickname).length; }
+
+// ========== 视图操作 ==========
+function setView(v){ State.settings.view=v; saveSettings(); renderContent(); }
+function selectAlbum(id){ State.currentView='album';State.currentAlbum=id;State.currentFilter=null; document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); renderSidebar();renderContent(); }
+function setUploaderFilter(v){ State.currentFilter=v?{type:'uploader',value:v}:null; renderContent(); }
+function setNavActive(v){ State.currentView=v;State.currentAlbum=null;State.currentFilter=null; document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===v)); renderSidebar();renderContent(); }
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('collapsed'); }
+
+// ========== 上传 ==========
+function triggerUpload(){ document.getElementById('file-input').click(); }
+document.getElementById('file-input').addEventListener('change',e=>{ if(e.target.files.length) handleFiles(e.target.files); e.target.value=''; });
+function handleDrop(e){ e.preventDefault(); e.currentTarget.classList.remove('dragover'); if(e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); }
+async function handleFiles(files){
+  if(!State.settings.nickname){ openOnboarding(); return; }
+  const imgs=Array.from(files).filter(f=>f.type.startsWith('image/'));
+  if(!imgs.length){ toast('请选择图片文件','error'); return; }
+  showUploadQueue(imgs); await processUpload(imgs);
+}
+function showUploadQueue(files){
+  document.getElementById('upload-queue').classList.add('show');
+  document.getElementById('queue-body').innerHTML=files.map((f,i)=>`<div class="upload-item" id="up-${i}"><div class="info"><div class="name">${escapeHtml(f.name)}</div><div class="status">等待中...</div></div></div>`).join('');
+  document.getElementById('queue-progress').textContent=`0 / ${files.length}`;
+}
+async function processUpload(files){
+  if(State.isUploading) return; State.isUploading=true; let done=0;
+  for(let i=0;i<files.length;i++){
+    const file=files[i], item=document.getElementById(`up-${i}`);
+    if(item) item.querySelector('.status').textContent='压缩中...';
+    try{
+      const{blob,width,height}=await compressImage(file);
+      const b64=await blobToB64(blob);
+      const id=genId(), ext=(file.name.match(/\.([a-z0-9]+)$/i)||[,'jpg'])[1].toLowerCase();
+      const filename=`${id}.${ext}`;
+      await ghUploadFile(`photos/${filename}`, b64, `上传: ${file.name}`);
+      const photos=await ghReadJSON('data/photos.json')||[];
+      photos.push({ id, file:filename, name:file.name, description:'', date:extractDate(file), tags:[], albumId:null, uploader:State.settings.nickname, favorite:false, size:blob.size, type:blob.type, width, height });
+      await ghWriteJSON('data/photos.json', photos, `添加照片: ${file.name}`);
+      State.photos.push(photos[photos.length-1]);
+      if(item){ item.querySelector('.status').textContent='完成'; item.querySelector('.status').className='status success'; }
+      done++;
+    }catch(err){ if(item){ item.querySelector('.status').textContent=err.message; item.querySelector('.status').className='status error'; } done++; }
+    document.getElementById('queue-progress').textContent=`${done} / ${files.length}`;
+    renderContent(); renderSidebar();
+  }
+  State.isUploading=false;
+  setTimeout(()=>{ document.getElementById('upload-queue').classList.remove('show'); toast(`成功上传 ${done} 张照片`,'success'); },1200);
+}
+
+// ========== 灯箱 ==========
+function openLightbox(index){
+  const photos=getFilteredPhotos(); State.lightboxIndex=index; const p=photos[index]; if(!p) return;
+  document.getElementById('lightbox-img').src=photoImgUrl(p.file||p.id+'.jpg');
+  const a=State.albums.find(a=>a.id===p.albumId);
+  document.getElementById('lightbox-info').innerHTML=`<div class="lb-title">${escapeHtml(p.description||p.name)}</div><div class="lb-meta">${formatDate(p.date)} · ${formatSize(p.size)} · ${p.width}×${p.height}${p.uploader?' · 上传者: '+escapeHtml(p.uploader):''}${a?' · '+escapeHtml(a.name):''}</div>`;
+  document.getElementById('lightbox-actions').innerHTML=`<button class="lb-edit" onclick="openEditModal('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>编辑</button><button class="lb-fav ${p.favorite?'active':''}" onclick="toggleFav('${p.id}')"><svg viewBox="0 0 24 24" fill="${p.favorite?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>${p.favorite?'已收藏':'收藏'}</button><button class="lb-delete" onclick="deleteFromLightbox('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>删除</button>`;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('show'); document.getElementById('lightbox-img').src=''; }
+function navLightbox(dir){ const photos=getFilteredPhotos(); State.lightboxIndex=(State.lightboxIndex+dir+photos.length)%photos.length; openLightbox(State.lightboxIndex); }
+async function toggleFav(id){
+  const p=State.photos.find(p=>p.id===id); if(!p) return; p.favorite=!p.favorite;
+  const photos=await ghReadJSON('data/photos.json')||[]; const ph=photos.find(x=>x.id===id); if(ph) ph.favorite=p.favorite;
+  await ghWriteJSON('data/photos.json', photos, `收藏: ${p.name}`); openLightbox(State.lightboxIndex); renderContent();
+}
+async function deleteFromLightbox(id){
+  if(!confirm('确定删除这张照片？此操作不可撤销。')) return;
+  const p=State.photos.find(p=>p.id===id); if(!p) return;
+  try{ const fileData=await ghReq('GET', `photos/${p.file}`); if(fileData) await ghDeleteFile(`photos/${p.file}`, fileData.sha, `删除: ${p.name}`); }catch(e){}
+  const photos=await ghReadJSON('data/photos.json')||[]; const filtered=photos.filter(x=>x.id!==id); await ghWriteJSON('data/photos.json', filtered, `删除照片: ${p.name}`);
+  State.photos=State.photos.filter(x=>x.id!==id); const fps=getFilteredPhotos(); if(State.lightboxIndex>=fps.length) State.lightboxIndex=Math.max(0,fps.length-1); if(fps.length===0) closeLightbox(); else openLightbox(State.lightboxIndex); renderContent();renderSidebar(); toast('已删除','success');
+}
+document.addEventListener('keydown',e=>{ if(document.getElementById('lightbox').classList.contains('show')){ if(e.key==='Escape') closeLightbox(); if(e.key==='ArrowLeft') navLightbox(-1); if(e.key==='ArrowRight') navLightbox(1); } });
+
+// ========== 编辑 ==========
+function openEditModal(id){
+  const p=State.photos.find(p=>p.id===id); if(!p) return;
+  const ao=State.albums.map(a=>`<option value="${a.id}" ${p.albumId===a.id?'selected':''}>${escapeHtml(a.name)}</option>`).join('');
+  showModal('edit',{title:'编辑照片信息',body:`<div class="form-group"><label>描述</label><textarea id="edit-desc" placeholder="为这张照片添加描述...">${escapeHtml(p.description||'')}</textarea></div><div class="form-row"><div class="form-group"><label>日期</label><input type="datetime-local" id="edit-date" value="${p.date?new Date(p.date).toISOString().slice(0,16):''}" /></div><div class="form-group"><label>所属相册</label><select id="edit-album"><option value="">无</option>${ao}</select></div></div><div class="form-group"><label>标签</label><div class="tag-input" id="edit-tags">${(p.tags||[]).map(t=>`<span class="tag-pill">${escapeHtml(t)}<button onclick="this.parentElement.remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></span>`).join('')}<input type="text" id="edit-tag-input" placeholder="输入标签后回车" onkeydown="handleTagInput(event)" /></div></div><div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="edit-fav" ${p.favorite?'checked':''} style="width:auto" />收藏这张照片</label></div>`,footer:`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-danger" onclick="deleteFromEdit('${id}')">删除</button><button class="btn btn-primary" onclick="saveEdit('${id}')">保存</button>`});
+}
+function handleTagInput(e){ if(e.key==='Enter'){ e.preventDefault(); const i=e.target,v=i.value.trim(); if(v){ const p=document.createElement('span'); p.className='tag-pill'; p.innerHTML=`${escapeHtml(v)}<button onclick="this.parentElement.remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`; i.parentElement.insertBefore(p,i); i.value=''; } } }
+async function saveEdit(id){
+  const p=State.photos.find(p=>p.id===id); if(!p) return;
+  const desc=document.getElementById('edit-desc').value.trim(), dv=document.getElementById('edit-date').value, as=document.getElementById('edit-album').value, fav=document.getElementById('edit-fav').checked;
+  const tags=Array.from(document.querySelectorAll('#edit-tags .tag-pill')).map(el=>el.firstChild.textContent.trim());
+  const photos=await ghReadJSON('data/photos.json')||[]; const ph=photos.find(x=>x.id===id); if(ph){ ph.description=desc; ph.date=dv?new Date(dv).getTime():ph.date; ph.albumId=as||null; ph.favorite=fav; ph.tags=tags; await ghWriteJSON('data/photos.json',photos,`编辑: ${p.name}`); }
+  Object.assign(p,{description:desc,date:dv?new Date(dv).getTime():p.date,albumId:as||null,favorite:fav,tags}); closeModal();renderContent();renderSidebar(); toast('已保存','success');
+}
+async function deleteFromEdit(id){ if(!confirm('确定删除这张照片？此操作不可撤销。')) return; await deleteFromLightbox(id); closeModal(); }
+
+// ========== 相册 ==========
+function openAlbumModal(){ showModal('album',{title:'新建相册',body:`<div class="form-group"><label>相册名称</label><input type="text" id="album-name-input" placeholder="例如：旅行、美食、日常..." onkeydown="if(event.key==='Enter')createAlbum()" /></div>`,footer:`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="createAlbum()">创建</button>`}); setTimeout(()=>document.getElementById('album-name-input').focus(),100); }
+async function createAlbum(){ const name=document.getElementById('album-name-input').value.trim(); if(!name){toast('请输入相册名称','error');return;} const albums=await ghReadJSON('data/albums.json')||[]; const a={id:genId(),name,created:Date.now()}; albums.push(a); await ghWriteJSON('data/albums.json',albums,`创建相册: ${name}`); State.albums.push(a); closeModal();renderSidebar(); toast('相册已创建','success'); }
+async function renameAlbum(id){ const a=State.albums.find(a=>a.id===id); if(!a) return; showModal('album',{title:'重命名相册',body:`<div class="form-group"><label>相册名称</label><input type="text" id="album-name-input" value="${escapeHtml(a.name)}" /></div>`,footer:`<button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="doRenameAlbum('${id}')">保存</button>`}); }
+async function doRenameAlbum(id){ const name=document.getElementById('album-name-input').value.trim(); if(!name) return; const albums=await ghReadJSON('data/albums.json')||[]; const a=albums.find(x=>x.id===id); if(a) a.name=name; await ghWriteJSON('data/albums.json',albums,`重命名相册: ${name}`); const local=State.albums.find(a=>a.id===id); if(local) local.name=name; closeModal();renderSidebar();renderContent(); toast('已重命名','success'); }
+async function removeAlbum(id){ const a=State.albums.find(a=>a.id===id); if(!a) return; if(!confirm(`删除相册「${a.name}」？照片不会被删除，仅解除关联。`)) return; const albums=await ghReadJSON('data/albums.json')||[]; const filtered=albums.filter(x=>x.id!==id); await ghWriteJSON('data/albums.json',filtered,`删除相册: ${a.name}`); const photos=await ghReadJSON('data/photos.json')||[]; for(const p of photos) if(p.albumId===id) p.albumId=null; await ghWriteJSON('data/photos.json',photos,`解除相册关联`); State.albums=State.albums.filter(a=>a.id!==id); for(const p of State.photos) if(p.albumId===id) p.albumId=null; if(State.currentAlbum===id){State.currentView='all';setNavActive('all');} renderSidebar();renderContent(); toast('相册已删除','success'); }
+
+// ========== 分享 ==========
+function openShareModal(){
+  const url = `https://${GH.owner}.github.io/${GH.repo}/`;
+  const members=[...new Set(State.photos.map(p=>p.uploader).filter(Boolean))];
+  showModal('share',{title:'分享与访问',body:`<div class="share-url-card"><div class="url-label">公网访问地址</div><div class="url-value"><span>${escapeHtml(url)}</span><button class="btn btn-sm btn-primary" onclick="copyUrl('${escapeHtml(url)}')">复制</button></div><div class="url-hint">任何人在任何地方打开这个地址都可以查看和上传照片。每个人设置自己的昵称后上传，照片会标注来源。</div></div>${members.length?`<div style="margin-top:20px"><h3 style="font-size:15px;margin-bottom:12px">共享成员 (${members.length})</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${members.map(m=>`<div style="display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;background:var(--bg-hover);font-size:13px"><div style="width:20px;height:20px;border-radius:50%;background:${getAvatarColor(m)};display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700">${escapeHtml(getInitials(m))}</div>${escapeHtml(m)}${m===State.settings.nickname?' (我)':''}</div>`).join('')}</div></div>`:''}`,footer:`<button class="btn btn-ghost" onclick="closeModal()">关闭</button>`});
+}
+function copyUrl(url){ navigator.clipboard.writeText(url).then(()=>toast('地址已复制','success')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=url; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');toast('地址已复制','success');}catch(e){toast('复制失败','error');} ta.remove(); }); }
+
+// ========== 统计 ==========
+function openStatsModal(){
+  const total=State.photos.length, totalSize=State.photos.reduce((s,p)=>s+(p.size||0),0), favCount=State.photos.filter(p=>p.favorite).length, albumCount=State.albums.length, members=[...new Set(State.photos.map(p=>p.uploader).filter(Boolean))], myCount=State.photos.filter(p=>p.uploader===State.settings.nickname).length, sharedCount=total-myCount, now=Date.now(), last7=State.photos.filter(p=>now-p.date<7*86400000).length, biggest=State.photos.reduce((a,b)=>(a&&a.size>b.size)?a:b,null);
+  showModal('stats',{title:'数据统计',body:`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px"><div style="padding:16px;background:var(--bg-hover);border-radius:var(--radius-md)"><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px">照片总数</div><div style="font-size:24px;font-weight:700">${total}</div></div><div style="padding:16px;background:var(--bg-hover);border-radius:var(--radius-md)"><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px">占用空间</div><div style="font-size:24px;font-weight:700">${formatSize(totalSize)}</div></div><div style="padding:16px;background:var(--bg-hover);border-radius:var(--radius-md)"><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px">收藏</div><div style="font-size:24px;font-weight:700">${favCount}</div></div><div style="padding:16px;background:var(--bg-hover);border-radius:var(--radius-md)"><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px">相册</div><div style="font-size:24px;font-weight:700">${albumCount}</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div style="padding:16px;background:var(--bg-hover);border-radius:var(--radius-md)"><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px">我上传的</div><div style="font-size:20px;font-weight:700">${myCount}</div></div><div style="padding:16px;background:var(--bg-hover);border-radius:var(--radius-md)"><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px">共享导入的</div><div style="font-size:20px;font-weight:700">${sharedCount}</div></div><div style="padding:16px;background:var(--bg-hover);border-radius:var(--radius-md)"><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px">共享成员</div><div style="font-size:20px;font-weight:700">${members.length}</div></div><div style="padding:16px;background:var(--bg-hover);border-radius:var(--radius-md)"><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px">近7天上传</div><div style="font-size:20px;font-weight:700">${last7}</div></div></div>${biggest?`<div style="margin-top:20px;padding:16px;background:var(--bg-hover);border-radius:var(--radius-md)"><div style="font-size:12px;color:var(--text-tertiary);margin-bottom:4px">最大照片</div><div style="font-size:14px;font-weight:600">${escapeHtml(biggest.name)}</div><div style="font-size:12px;color:var(--text-tertiary)">${formatSize(biggest.size)} · ${biggest.width}×${biggest.height}</div></div>`:''}`,footer:`<button class="btn btn-ghost" onclick="closeModal()">关闭</button>`});
+}
+
+// ========== 主题 ==========
+function toggleTheme(){ State.settings.theme=State.settings.theme==='light'?'dark':'light'; saveSettings(); applyTheme(); }
+function applyTheme(){ document.documentElement.setAttribute('data-theme',State.settings.theme); const i=document.getElementById('theme-icon'); if(State.settings.theme==='dark') i.innerHTML='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'; else i.innerHTML='<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'; }
+
+// ========== 引导 ==========
+function openOnboarding(){
+  const ex=document.getElementById('onboarding'); if(ex) ex.remove();
+  const div=document.createElement('div'); div.className='onboarding'; div.id='onboarding';
+  div.innerHTML=`<div class="onboarding-card"><div class="ob-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div><h1>欢迎来到时光相册</h1><p>输入你的 GitHub Token 即可开始。照片会自动存储在你的 GitHub 仓库中，任何人都可以通过公网地址访问。</p><div class="form-group" style="text-align:left"><label>GitHub Personal Access Token</label><input type="password" id="onb-token" placeholder="ghp_xxxxxxxxxxxxxxxx" style="font-family:monospace;font-size:13px" /></div><div class="form-group" style="text-align:left"><label>你的昵称</label><input type="text" id="onb-name" placeholder="输入你的昵称" /></div><button class="btn btn-primary" onclick="finishOnboarding()" id="onb-btn">开始使用</button><p style="font-size:12px;color:var(--text-tertiary);margin-top:16px;line-height:1.5">Token 获取方式：GitHub → Settings → Developer settings → Personal access tokens → Generate new token (classic) → 勾选 repo 权限</p></div>`;
+  document.body.appendChild(div); setTimeout(()=>document.getElementById('onb-token').focus(),100);
+}
+async function finishOnboarding(){
+  const token=document.getElementById('onb-token').value.trim(), name=document.getElementById('onb-name').value.trim();
+  if(!token){ toast('请输入Token','error'); return; }
+  if(!name){ toast('请输入昵称','error'); return; }
+  const btn=document.getElementById('onb-btn'); btn.textContent='验证中...'; btn.disabled=true;
+  try{
+    const user=await ghGetUser();
+    GH.owner=user.login; GH.token=token; GH.repo=GH.repo||'photoshare'; GH.apiBase=`https://api.github.com/repos/${GH.owner}/${GH.repo}`; GH.rawBase=`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}`;
+    saveGH();
+    const exists=await ghCheckRepo();
+    if(!exists){ btn.textContent='创建仓库...'; await ghCreateRepo(); await ghEnablePages(); toast('仓库已创建，GitHub Pages 开启中（可能需要1-2分钟）','info'); }
+    State.settings.nickname=name; saveSettings();
+    document.getElementById('onboarding').remove();
+    await fetchPhotos(); await fetchAlbums(); renderSidebar();renderContent(); toast(`欢迎，${name}！`,'success');
+  }catch(e){ toast(e.message,'error'); btn.textContent='开始使用'; btn.disabled=false; }
+}
+
+// ========== 模态框 ==========
+function showModal(type,config){ closeModal(); const o=document.createElement('div'); o.className='modal-overlay'; o.id='modal-overlay'; o.innerHTML=`<div class="modal modal-${type}"><div class="modal-header"><h2>${config.title}</h2><button class="icon-btn" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="modal-body">${config.body}</div>${config.footer?`<div class="modal-footer">${config.footer}</div>`:''}</div>`; o.addEventListener('click',e=>{if(e.target===o)closeModal();}); document.body.appendChild(o); requestAnimationFrame(()=>o.classList.add('show')); }
+function closeModal(){ const o=document.getElementById('modal-overlay'); if(o){ o.classList.remove('show'); setTimeout(()=>o.remove(),250); } }
+
+// ========== Toast ==========
+function toast(msg,type='info'){ const c=document.getElementById('toast-container'),d=document.createElement('div'); d.className=`toast ${type}`; const icons={success:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--success)"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',error:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--danger)"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'}; d.innerHTML=`${icons[type]||icons.info}<span>${escapeHtml(msg)}</span>`; c.appendChild(d); setTimeout(()=>d.remove(),3000); }
+
+// ========== 事件 ==========
+document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click',()=>setNavActive(item.dataset.view)));
+document.getElementById('search-input').addEventListener('input',e=>{ State.searchQuery=e.target.value; renderContent(); });
+
+// ========== 初始化 ==========
+async function init(){
+  loadSettings(); loadGH(); applyTheme();
+  if(GH.token && GH.owner){
+    GH.apiBase=`https://api.github.com/repos/${GH.owner}/${GH.repo}`; GH.rawBase=`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}`;
+    await fetchPhotos(); await fetchAlbums();
+    if(!State.settings.nickname){ State.settings.nickname=''; openOnboarding(); }
+    else{ renderSidebar(); renderContent(); }
+  } else { openOnboarding(); }
+}
+init();
+</script>
+</body>
+</html>
